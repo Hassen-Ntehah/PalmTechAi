@@ -1,6 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, tap } from 'rxjs';
+import { environment } from '../../environments/environment';
 
 export interface SignupPayload {
   fullName: string;
@@ -36,7 +37,7 @@ export interface UserSession {
 })
 export class AuthService {
   private readonly http = inject(HttpClient);
-  private readonly apiUrl = 'http://localhost:8081/api/auth';
+  private readonly apiUrl = `${environment.apiBaseUrl}/api/auth`;
   private readonly STORAGE_KEY = 'palmtech_user';
 
   signup(payload: SignupPayload): Observable<AuthResponse> {

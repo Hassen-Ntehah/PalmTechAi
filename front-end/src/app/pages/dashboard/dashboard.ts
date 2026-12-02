@@ -1,5 +1,5 @@
-import { Component, OnInit, inject, ViewChild, ElementRef, ChangeDetectorRef } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, OnInit, inject, ViewChild, ElementRef, ChangeDetectorRef, PLATFORM_ID } from '@angular/core';
+import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { NgIcon } from '@ng-icons/core';
@@ -29,6 +29,7 @@ export class DashboardComponent implements OnInit {
   protected readonly i18n = inject(TranslationService);
   private readonly router = inject(Router);
   private readonly cdr = inject(ChangeDetectorRef);
+  private readonly platformId = inject(PLATFORM_ID);
 
   @ViewChild('modalCanvas') modalCanvasRef?: ElementRef<HTMLCanvasElement>;
 
@@ -128,7 +129,11 @@ export class DashboardComponent implements OnInit {
   };
 
   ngOnInit(): void {
-    this.fetchUserRecords();
+    if (isPlatformBrowser(this.platformId)) {
+      this.fetchUserRecords();
+    } else {
+      this.isLoading = false;
+    }
   }
 
   fetchUserRecords(): void {
@@ -147,7 +152,7 @@ export class DashboardComponent implements OnInit {
         this.isLoading = false;
         console.warn('Failed to load disease history:', err);
         this.errorMessage =
-          'Could not retrieve records from backend. Please ensure the Spring Boot orchestrator is running on port 8081.';
+          'Could not retrieve records from the backend server. If hosted on Render free tier, please wait a few seconds for it to wake up and click Refresh.';
         this.cdr.detectChanges();
       }
     });

@@ -8,8 +8,8 @@ spring:
       database: palmtech_ai
       auto-index-creation: true
 palmtech:
-  fastapi-url: ${FASTAPI_URL:http://localhost:8000}
-  allowed-origins: ${ALLOWED_ORIGINS:http://localhost:4200,http://127.0.0.1:4200}
+  fastapi-url: ${FASTAPI_URL:https://palmtechai-fastapi.onrender.com}
+  allowed-origins: ${ALLOWED_ORIGINS:http://localhost:4200,http://127.0.0.1:4200,https://*.onrender.com,https://*.vercel.app,https://*.netlify.app}
 server:
   port: ${PORT:8081}
 

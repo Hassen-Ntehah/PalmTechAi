@@ -1,5 +1,5 @@
-import { Component, ElementRef, ViewChild, inject, ChangeDetectorRef, OnInit } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, ElementRef, ViewChild, inject, ChangeDetectorRef, OnInit, PLATFORM_ID } from '@angular/core';
+import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { NgIcon } from '@ng-icons/core';
@@ -26,6 +26,7 @@ interface DiseaseColorConfig {
 export class DiagnosticsComponent implements OnInit {
   private readonly predictionService = inject(PredictionService);
   private readonly cdr = inject(ChangeDetectorRef);
+  private readonly platformId = inject(PLATFORM_ID);
   private readonly fb = inject(FormBuilder);
   protected readonly authService = inject(AuthService);
   protected readonly i18n = inject(TranslationService);
@@ -74,8 +75,10 @@ export class DiagnosticsComponent implements OnInit {
   currentUser = this.authService.getCurrentUser();
 
   ngOnInit(): void {
-    // Initial baseline calculation
-    this.calculateTreatment();
+    // Initial baseline calculation in browser only (avoids SSR prerender network timeouts)
+    if (isPlatformBrowser(this.platformId)) {
+      this.calculateTreatment();
+    }
   }
 
   // Returns only the detections belonging to the disease with the highest confidence
@@ -308,7 +311,7 @@ export class DiagnosticsComponent implements OnInit {
         this.cdr.detectChanges();
         if (err.status === 0 || err.status === 504) {
           this.errorMessage =
-            'Cannot connect to FastAPI inference server at http://localhost:8000. Please ensure palmtech-fastapi is running.';
+            'Cannot connect to the PalmTech AI inference server. If hosted on Render free tier, wait ~30s for the service to wake up and try again.';
         } else if (err.error?.detail) {
           this.errorMessage = `Inference error: ${err.error.detail}`;
         } else {
@@ -367,7 +370,7 @@ export class DiagnosticsComponent implements OnInit {
       },
       error: (err) => {
         this.isCalculatingTreatment = false;
-        this.treatmentError = err.error?.detail || 'Failed to calculate treatment plan. Ensure FastAPI is running on port 8000.';
+        this.treatmentError = err.error?.detail || 'Failed to calculate treatment plan. Please retry in a few seconds.';
         this.cdr.detectChanges();
       }
     });

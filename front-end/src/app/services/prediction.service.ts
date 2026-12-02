@@ -1,6 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
+import { environment } from '../../environments/environment';
 
 export interface DetectionBox {
   label: string;
@@ -62,8 +63,8 @@ export interface DiseaseRecordResponse {
 })
 export class PredictionService {
   private readonly http = inject(HttpClient);
-  private readonly fastApiUrl = 'http://localhost:8000';
-  private readonly orchestratorUrl = 'http://localhost:8081/api';
+  private readonly fastApiUrl = environment.fastApiUrl;
+  private readonly orchestratorUrl = `${environment.apiBaseUrl}/api`;
 
   predictDisease(file: File): Observable<PredictionResponse> {
     const formData = new FormData();
