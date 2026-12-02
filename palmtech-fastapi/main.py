@@ -1,7 +1,7 @@
 import io
 from fastapi import FastAPI, File, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
-from PIL import Image
+from PIL import Image, ImageOps
 from expert_system import DiagnosticInput, TreatmentPlan, PalmTechExpertSystem
 from onnx_detector import ONNXLeafDetector
 from severity_estimator import estimate_leaf_severity
@@ -28,31 +28,39 @@ def health_check():
 @app.post("/predict-disease")
 async def predict_disease(file: UploadFile = File(...)):
     image_bytes = await file.read()
-    image = Image.open(io.BytesIO(image_bytes)).convert("RGB")
+    image = ImageOps.exif_transpose(Image.open(io.BytesIO(image_bytes))).convert("RGB")
 
-    raw_detections = detector.predict(image, conf_thres=0.42)
-    detections = []
+    raw_detections = detector.predict(image, conf_thres=0.50)
 
-    for det in raw_detections:
-        box_severity = estimate_leaf_severity(
-            image, (det["x1"], det["y1"], det["x2"], det["y2"]), det["label"]
-        )
-        detections.append({**det, "severity": box_severity})
-
-    if detections:
-        top = max(detections, key=lambda d: d["confidence"])
+    if raw_detections:
+        top = max(raw_detections, key=lambda d: d["confidence"])
         primary = top["label"]
-        disease_severities = [
-            d["severity"] for d in detections if d["label"] != "Healthy sample"
-        ]
-        overall_severity = max(disease_severities) if disease_severities else 0.0
+        highest_conf = top["confidence"]
+
+        if primary == "Healthy sample":
+            detections = []
+            overall_severity = 0.0
+        else:
+            # Exclusively retain detections for the disease with the highest confidence
+            filtered = [d for d in raw_detections if d["label"] == primary]
+            filtered.sort(key=lambda d: d["confidence"], reverse=True)
+            detections = []
+            for det in filtered:
+                box_severity = estimate_leaf_severity(
+                    image, (det["x1"], det["y1"], det["x2"], det["y2"]), det["label"]
+                )
+                detections.append({**det, "severity": box_severity})
+            overall_severity = max(d["severity"] for d in detections)
     else:
         primary = "Healthy sample"
+        highest_conf = 1.0
+        detections = []
         overall_severity = 0.0
 
     return {
         "imageName": file.filename,
         "primaryDiagnosis": primary,
+        "highestConfidence": highest_conf,
         "severity": overall_severity,
         "detections": detections,
     }

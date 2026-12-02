@@ -1,11 +1,15 @@
 spring:
   mongodb:
-    uri: mongodb+srv://hassenbensmy1_db_user:BHTt24GO414gVhUv@cluster0.wlijugb.mongodb.net/palmtech_ai?retryWrites=true&w=majority
+    uri: ${MONGODB_URI:mongodb+srv://hassenbensmy1_db_user:BHTt24GO414gVhUv@cluster0.wlijugb.mongodb.net/palmtech_ai?retryWrites=true&w=majority}
     database: palmtech_ai
   data:
     mongodb:
-      uri: mongodb+srv://hassenbensmy1_db_user:BHTt24GO414gVhUv@cluster0.wlijugb.mongodb.net/palmtech_ai?retryWrites=true&w=majority
+      uri: ${MONGODB_URI:mongodb+srv://hassenbensmy1_db_user:BHTt24GO414gVhUv@cluster0.wlijugb.mongodb.net/palmtech_ai?retryWrites=true&w=majority}
       database: palmtech_ai
       auto-index-creation: true
+palmtech:
+  fastapi-url: ${FASTAPI_URL:http://localhost:8000}
+  allowed-origins: ${ALLOWED_ORIGINS:http://localhost:4200,http://127.0.0.1:4200}
 server:
-  port: 8081
+  port: ${PORT:8081}
+
