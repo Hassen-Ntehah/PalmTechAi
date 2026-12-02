@@ -12,6 +12,7 @@ agronomic_research_papers
 palmtech-fastapi/venv/
 **/__pycache__/
 *.pyc
+best.pt
 
 # Java / Spring Boot
 back-end/target/
