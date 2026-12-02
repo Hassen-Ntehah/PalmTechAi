@@ -1,11 +1,20 @@
 import io
 from fastapi import FastAPI, File, UploadFile
+from fastapi.middleware.cors import CORSMiddleware
 from PIL import Image
 from expert_system import DiagnosticInput, TreatmentPlan, PalmTechExpertSystem
 from onnx_detector import ONNXLeafDetector
 from severity_estimator import estimate_leaf_severity
 
 app = FastAPI(title="PalmTech AI Inference Service")
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 detector = ONNXLeafDetector("models/best.onnx")
 expert_system = PalmTechExpertSystem()
