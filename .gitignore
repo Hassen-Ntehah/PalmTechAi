@@ -1,0 +1,27 @@
+# Secrets & Credentials (NEVER push these)
+.env
+kaggle.json
+
+# Datasets & Heavy Local Files
+datasets/
+xgboost_dataset/
+*.zip
+agronomic_research_papers
+
+# Python / FastAPI
+palmtech-fastapi/venv/
+**/__pycache__/
+*.pyc
+
+# Java / Spring Boot
+back-end/target/
+*.class
+
+# Angular / Node
+front-end/node_modules/
+front-end/dist/
+node_modules/
+
+# macOS / IDE
+.DS_Store
+.vscode/

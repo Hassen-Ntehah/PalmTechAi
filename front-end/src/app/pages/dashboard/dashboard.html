@@ -1,0 +1,481 @@
+<div class="dashboard-page">
+
+  <!-- Top Navigation Header -->
+  <header class="top-nav">
+    <a routerLink="/home" class="nav-brand">
+      <img src="/logo.png" alt="PalmTech Ai" class="brand-logo-img" />
+    </a>
+
+    <!-- Navigation Links -->
+    <nav class="nav-menu">
+      <a routerLink="/home" class="nav-link">
+        <ng-icon name="lucideHome" size="18" class="nav-icon"></ng-icon>
+        {{ 'nav.home' | t }}
+      </a>
+      <a routerLink="/diagnostics" class="nav-link">
+        <ng-icon name="lucideScanSearch" size="18" class="nav-icon"></ng-icon>
+        {{ 'nav.diagnostics' | t }}
+      </a>
+      <a routerLink="/dashboard" class="nav-link active">
+        <ng-icon name="lucideLayoutDashboard" size="18" class="nav-icon"></ng-icon>
+        {{ 'nav.history' | t }}
+      </a>
+    </nav>
+
+    <div class="nav-actions">
+      <app-user-menu></app-user-menu>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="main-content">
+
+    <!-- Header Section -->
+    <div class="page-top-bar">
+      <div>
+        <h1 class="page-title">{{ 'dash.title' | t }}</h1>
+        <p class="page-description">{{ 'dash.desc' | t }}</p>
+      </div>
+      <div class="header-cta-group">
+        <button (click)="fetchUserRecords()" class="btn-refresh">
+          <ng-icon name="lucideRefreshCw" size="18" class="btn-icon"></ng-icon>
+          {{ 'dash.refresh' | t }}
+        </button>
+        <a routerLink="/diagnostics" class="btn-new-scan">
+          <ng-icon name="lucidePlus" size="18" class="btn-icon"></ng-icon>
+          {{ 'dash.newScan' | t }}
+        </a>
+      </div>
+    </div>
+
+    <!-- Error Alert -->
+    @if (errorMessage) {
+      <div class="alert alert-error">
+        <ng-icon name="lucideCircleAlert" size="20" class="alert-icon"></ng-icon>
+        <div>
+          <div class="alert-title">{{ 'dash.connNotice' | t }}</div>
+          <div class="alert-body">{{ errorMessage }}</div>
+        </div>
+      </div>
+    }
+
+    <!-- KPI Metric Cards Grid -->
+    <div class="metrics-grid">
+      <div class="metric-card">
+        <div class="metric-header">
+          <span class="metric-label">{{ 'dash.kpiTotal' | t }}</span>
+          <span class="metric-icon-badge blue">
+            <ng-icon name="lucideImage" size="18"></ng-icon>
+          </span>
+        </div>
+        <div class="metric-number">{{ totalScansCount }}</div>
+        <div class="metric-sub">{{ 'dash.kpiTotalSub' | t }}</div>
+      </div>
+
+      <div class="metric-card">
+        <div class="metric-header">
+          <span class="metric-label">{{ 'dash.kpiInfected' | t }}</span>
+          <span class="metric-icon-badge red">
+            <ng-icon name="lucideCircleAlert" size="18"></ng-icon>
+          </span>
+        </div>
+        <div class="metric-number">{{ infectedCount }}</div>
+        <div class="metric-sub">{{ totalScansCount > 0 ? ((infectedCount / totalScansCount) * 100).toFixed(0) + '% ' + ('dash.kpiInfectedSub' | t) : '0%' }}</div>
+      </div>
+
+      <div class="metric-card">
+        <div class="metric-header">
+          <span class="metric-label">{{ 'dash.kpiHealthy' | t }}</span>
+          <span class="metric-icon-badge green">
+            <ng-icon name="lucideCircleCheck" size="18"></ng-icon>
+          </span>
+        </div>
+        <div class="metric-number">{{ healthyCount }}</div>
+        <div class="metric-sub">{{ 'dash.kpiHealthySub' | t }}</div>
+      </div>
+
+      <div class="metric-card">
+        <div class="metric-header">
+          <span class="metric-label">{{ 'dash.kpiSeverity' | t }}</span>
+          <span class="metric-icon-badge amber">
+            <ng-icon name="lucideActivity" size="18"></ng-icon>
+          </span>
+        </div>
+        <div class="metric-number">{{ averageSeverityPercent }}%</div>
+        <div class="metric-sub">{{ 'dash.kpiSeveritySub' | t }}</div>
+      </div>
+
+      <div class="metric-card">
+        <div class="metric-header">
+          <span class="metric-label">{{ 'dash.kpiTop' | t }}</span>
+          <span class="metric-icon-badge purple">
+            <ng-icon name="lucideMapPin" size="18"></ng-icon>
+          </span>
+        </div>
+        <div class="metric-number text-truncate" [title]="topPrevalentDiseaseLabel">{{ topPrevalentDiseaseLabel }}</div>
+        <div class="metric-sub">{{ 'dash.kpiTopSub' | t }}</div>
+      </div>
+    </div>
+
+    <!-- Filter & Control Toolbar -->
+    <div class="control-toolbar">
+      <div class="search-box">
+        <ng-icon name="lucideSearch" size="18" class="search-icon"></ng-icon>
+        <input
+          type="text"
+          [placeholder]="'dash.searchPlaceholder' | t"
+          [(ngModel)]="searchQuery"
+          (input)="onFilterChange()"
+          class="search-input"
+        />
+      </div>
+
+      <div class="filter-group">
+        <!-- Disease Filter -->
+        <div class="select-wrapper">
+          <label class="filter-label">{{ 'dash.filterDisease' | t }}</label>
+          <select [(ngModel)]="selectedDiseaseFilter" (change)="onFilterChange()" class="filter-select">
+            @for (opt of diseaseOptions; track opt) {
+              <option [value]="opt">{{ opt === 'ALL' ? ('dash.allDiseases' | t) : i18n.translateDisease(opt) }}</option>
+            }
+          </select>
+        </div>
+
+        <!-- Severity Filter -->
+        <div class="select-wrapper">
+          <label class="filter-label">{{ 'dash.filterSeverity' | t }}</label>
+          <select [(ngModel)]="selectedSeverityFilter" (change)="onFilterChange()" class="filter-select">
+            <option value="ALL">{{ 'dash.allSeverities' | t }}</option>
+            <option value="LOW">{{ 'dash.mild' | t }}</option>
+            <option value="MODERATE">{{ 'dash.moderate' | t }}</option>
+            <option value="SEVERE">{{ 'dash.severe' | t }}</option>
+          </select>
+        </div>
+
+        <!-- Sort By -->
+        <div class="select-wrapper">
+          <label class="filter-label">{{ 'dash.sort' | t }}</label>
+          <select [(ngModel)]="sortBy" (change)="onFilterChange()" class="filter-select">
+            <option value="date_desc">{{ 'dash.newest' | t }}</option>
+            <option value="date_asc">{{ 'dash.oldest' | t }}</option>
+            <option value="severity_desc">{{ 'dash.highestSev' | t }}</option>
+            <option value="severity_asc">{{ 'dash.lowestSev' | t }}</option>
+          </select>
+        </div>
+
+        <!-- View Mode Switcher -->
+        <div class="view-switch-group">
+          <button
+            (click)="viewMode = 'grid'"
+            class="btn-view"
+            [class.active]="viewMode === 'grid'"
+            title="Grid View"
+          >
+            <ng-icon name="lucideLayoutGrid" size="18"></ng-icon>
+          </button>
+          <button
+            (click)="viewMode = 'table'"
+            class="btn-view"
+            [class.active]="viewMode === 'table'"
+            title="Table View"
+          >
+            <ng-icon name="lucideList" size="18"></ng-icon>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Loading State -->
+    @if (isLoading) {
+      <div class="loading-state">
+        <div class="spinner-large"></div>
+        <p>{{ 'dash.loading' | t }}</p>
+      </div>
+    }
+
+    <!-- Empty State -->
+    @if (!isLoading && filteredRecords.length === 0) {
+      <div class="empty-state">
+        <div class="empty-icon-wrapper">
+          <ng-icon name="lucideFileText" size="30"></ng-icon>
+        </div>
+        <h3>{{ 'dash.emptyTitle' | t }}</h3>
+        <p>
+          @if (records.length === 0) {
+            {{ 'dash.emptyNoRecords' | t }}
+          } @else {
+            {{ 'dash.emptyNoMatch' | t }}
+          }
+        </p>
+        <a routerLink="/diagnostics" class="btn-new-scan" style="margin-top: 1rem;">
+          {{ 'dash.openScanner' | t }}
+        </a>
+      </div>
+    }
+
+    <!-- Records Content -->
+    @if (!isLoading && filteredRecords.length > 0) {
+
+      <!-- VIEW 1: GRID CARDS -->
+      @if (viewMode === 'grid') {
+        <div class="records-grid">
+          @for (record of filteredRecords; track record.id) {
+            <div class="record-card" (click)="openDetailModal(record)">
+
+              <!-- Thumbnail Container -->
+              <div class="card-thumb-wrapper">
+                @if (record.imageData) {
+                  <img [src]="record.imageData" [alt]="record.imageName" class="record-thumb"/>
+                } @else {
+                  <div class="thumb-placeholder">
+                    <ng-icon name="lucideImage" size="48"></ng-icon>
+                  </div>
+                }
+
+                <!-- Severity Tag Badge -->
+                <div class="thumb-severity-badge">
+                  {{ (record.severity * 100).toFixed(0) }}% {{ 'dash.infection' | t }}
+                </div>
+
+                <!-- Lesion count overlay -->
+                @if (record.detectionBoxes && record.detectionBoxes.length > 0) {
+                  <div class="thumb-lesion-count">
+                    {{ record.detectionBoxes.length }} {{ record.detectionBoxes.length > 1 ? ('dash.lesions' | t) : ('dash.lesion' | t) }}
+                  </div>
+                }
+              </div>
+
+              <!-- Card Body -->
+              <div class="card-body">
+                <div class="card-meta-row">
+                  <span class="card-date">{{ formatDate(record.scannedAt) }}</span>
+                  <span
+                    class="disease-pill"
+                    [style.background-color]="getColorForDisease(record.primaryDiagnosis).badgeBg"
+                    [style.color]="getColorForDisease(record.primaryDiagnosis).badgeText"
+                  >
+                    {{ i18n.translateDisease(record.primaryDiagnosis) }}
+                  </span>
+                </div>
+
+                <div class="card-filename" [title]="record.imageName">
+                  {{ record.imageName || 'Palm_Frond_Scan.jpg' }}
+                </div>
+
+                <!-- Severity Meter -->
+                <div class="card-meter-wrapper">
+                  <div class="meter-bar-track">
+                    <div
+                      class="meter-bar-fill"
+                      [style.width.%]="record.severity * 100"
+                      [style.background-color]="getColorForDisease(record.primaryDiagnosis).stroke"
+                    ></div>
+                  </div>
+                </div>
+
+                <!-- Actions Footer -->
+                <div class="card-actions">
+                  <button class="btn-inspect" (click)="openDetailModal(record)">
+                    <ng-icon name="lucideEye" size="17" class="action-icon"></ng-icon>
+                    {{ 'dash.inspectScan' | t }}
+                  </button>
+                  <button
+                    class="btn-delete"
+                    (click)="deleteRecord($event, record.id)"
+                    [disabled]="deletingRecordId === record.id"
+                    [title]="'dash.delete' | t"
+                  >
+                    <ng-icon name="lucideTrash2" size="17" class="action-icon"></ng-icon>
+                  </button>
+                </div>
+              </div>
+
+            </div>
+          }
+        </div>
+      }
+
+      <!-- VIEW 2: TABLE -->
+      @if (viewMode === 'table') {
+        <div class="table-card">
+          <table class="records-table">
+            <thead>
+              <tr>
+                <th>{{ 'dash.colPhoto' | t }}</th>
+                <th>{{ 'dash.colName' | t }}</th>
+                <th>{{ 'dash.colDate' | t }}</th>
+                <th>{{ 'dash.colDiagnosis' | t }}</th>
+                <th>{{ 'dash.colSeverity' | t }}</th>
+                <th>{{ 'dash.colLesions' | t }}</th>
+                <th class="text-right">{{ 'dash.colActions' | t }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (record of filteredRecords; track record.id) {
+                <tr (click)="openDetailModal(record)" class="table-row-clickable">
+                  <td>
+                    @if (record.imageData) {
+                      <img [src]="record.imageData" class="table-thumb" alt="Sample"/>
+                    } @else {
+                      <div class="table-thumb-placeholder">Leaf</div>
+                    }
+                  </td>
+                  <td class="font-medium text-slate-800">{{ record.imageName }}</td>
+                  <td class="text-slate-500">{{ formatDate(record.scannedAt) }}</td>
+                  <td>
+                    <span
+                      class="disease-pill"
+                      [style.background-color]="getColorForDisease(record.primaryDiagnosis).badgeBg"
+                      [style.color]="getColorForDisease(record.primaryDiagnosis).badgeText"
+                    >
+                      {{ i18n.translateDisease(record.primaryDiagnosis) }}
+                    </span>
+                  </td>
+                  <td>
+                    <div class="table-severity-cell">
+                      <div class="table-meter-track">
+                        <div
+                          class="table-meter-fill"
+                          [style.width.%]="record.severity * 100"
+                          [style.background-color]="getColorForDisease(record.primaryDiagnosis).stroke"
+                        ></div>
+                      </div>
+                      <span class="table-severity-text">{{ (record.severity * 100).toFixed(0) }}%</span>
+                    </div>
+                  </td>
+                  <td>
+                    <span class="table-lesion-badge">{{ record.detectionBoxes.length || 0 }}</span>
+                  </td>
+                  <td class="text-right" (click)="$event.stopPropagation()">
+                    <div class="table-action-btns">
+                      <button (click)="openDetailModal(record)" class="btn-table-inspect">
+                        {{ 'dash.inspect' | t }}
+                      </button>
+                      <button (click)="deleteRecord($event, record.id)" class="btn-table-delete">
+                        {{ 'dash.delete' | t }}
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+
+    }
+
+  </main>
+
+  <!-- DETAIL INSPECTION MODAL -->
+  @if (selectedRecord) {
+    <div class="modal-backdrop" (click)="closeDetailModal()">
+      <div class="modal-dialog" (click)="$event.stopPropagation()">
+
+        <!-- Modal Header -->
+        <div class="modal-header">
+          <div>
+            <h2 class="modal-title">{{ 'dash.modalTitle' | t }}</h2>
+            <div class="modal-subtitle">
+              {{ 'dash.scanId' | t }} <code>{{ selectedRecord.id }}</code> • {{ formatDate(selectedRecord.scannedAt) }}
+            </div>
+          </div>
+          <button (click)="closeDetailModal()" class="btn-modal-close" title="Close">
+            <ng-icon name="lucideX" size="22"></ng-icon>
+          </button>
+        </div>
+
+        <!-- Modal Body: Dual Column Grid -->
+        <div class="modal-body">
+
+          <!-- Left: Canvas with rendered Bounding Boxes -->
+          <div class="modal-canvas-pane">
+            <div class="canvas-box">
+              <canvas #modalCanvas class="modal-leaf-canvas"></canvas>
+            </div>
+            <div class="modal-canvas-caption">{{ 'dash.modalCaption' | t }}</div>
+          </div>
+
+          <!-- Right: Diagnostic Details & Lesion Breakdown -->
+          <div class="modal-details-pane">
+
+            <!-- Diagnosis Card -->
+            <div class="m-section-card">
+              <div class="m-section-label">{{ 'dash.verifiedDiag' | t }}</div>
+              <div class="m-diagnosis-header">
+                <h3 class="m-disease-name">{{ i18n.translateDisease(selectedRecord.primaryDiagnosis) }}</h3>
+                <span
+                  class="disease-pill large"
+                  [style.background-color]="getColorForDisease(selectedRecord.primaryDiagnosis).badgeBg"
+                  [style.color]="getColorForDisease(selectedRecord.primaryDiagnosis).badgeText"
+                >
+                  {{ selectedRecord.primaryDiagnosis === 'Healthy sample' ? ('dash.healthyBadge' | t) : ('dash.activePathogen' | t) }}
+                </span>
+              </div>
+
+              <!-- Severity Breakdown -->
+              <div class="m-severity-row">
+                <span class="m-label">{{ 'diag.infectionSeverity' | t }}:</span>
+                <strong class="m-val">{{ (selectedRecord.severity * 100).toFixed(1) }}% {{ 'diag.biomass' | t }}</strong>
+              </div>
+              <div class="meter-bar-track">
+                <div
+                  class="meter-bar-fill"
+                  [style.width.%]="selectedRecord.severity * 100"
+                  [style.background-color]="getColorForDisease(selectedRecord.primaryDiagnosis).stroke"
+                ></div>
+              </div>
+            </div>
+
+            <!-- Lesions Breakdown -->
+            <div class="m-section-card">
+              <div class="m-section-label">
+                {{ 'dash.detectedCoords' | t }} ({{ selectedRecord.detectionBoxes.length || 0 }}):
+              </div>
+              @if (selectedRecord.detectionBoxes && selectedRecord.detectionBoxes.length > 0) {
+                <div class="m-lesion-list">
+                  @for (box of selectedRecord.detectionBoxes; track $index) {
+                    <div class="m-lesion-row">
+                      <div class="m-lesion-left">
+                        <span class="m-bullet" [style.background-color]="getColorForDisease(box.label).stroke"></span>
+                        <span class="m-box-label">{{ i18n.translateDisease(box.label) }}</span>
+                      </div>
+                      <div class="m-lesion-right">
+                        <span class="m-conf">{{ (box.confidence * 100).toFixed(1) }}%</span>
+                        <span class="m-coords">[{{ box.x1.toFixed(0) }}, {{ box.y1.toFixed(0) }}, {{ box.x2.toFixed(0) }}, {{ box.y2.toFixed(0) }}]</span>
+                      </div>
+                    </div>
+                  }
+                </div>
+              } @else {
+                <div class="m-empty-lesions">{{ 'dash.noBoxes' | t }}</div>
+              }
+            </div>
+
+            <!-- Modal Action Buttons -->
+            <div class="modal-actions-bar">
+              <a
+                routerLink="/diagnostics"
+                (click)="closeDetailModal()"
+                class="btn-modal-calc"
+              >
+                <ng-icon name="lucideCirclePlus" size="18" class="btn-icon"></ng-icon>
+                {{ 'dash.openDosage' | t }}
+              </a>
+              <button
+                (click)="deleteRecord($event, selectedRecord.id)"
+                class="btn-modal-delete"
+              >
+                {{ 'dash.deleteRecord' | t }}
+              </button>
+            </div>
+
+          </div>
+
+        </div>
+
+      </div>
+    </div>
+  }
+
+</div>

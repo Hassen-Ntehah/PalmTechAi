@@ -1,0 +1,240 @@
+<div class="signup-page">
+  <div class="signup-container">
+
+    <!-- Left Hero/Branding Column -->
+    <div class="brand-panel">
+      <div class="brand-header">
+        <a routerLink="/home" class="brand-logo-pill">
+          <img src="/logo.png" alt="PalmTech Ai" class="brand-logo-img" />
+        </a>
+      </div>
+
+      <div class="hero-content">
+        <div class="hero-pill">
+          <ng-icon name="lucideSparkles" size="14" class="sparkle"></ng-icon> {{ 'auth.signupPill' | t }}
+        </div>
+        <h1 class="hero-title">{{ 'auth.signupHeroTitle' | t }}</h1>
+        <p class="hero-subtitle">{{ 'auth.signupHeroSub' | t }}</p>
+
+        <div class="features-list">
+          <div class="feature-item">
+            <div class="feature-icon-wrapper">
+              <ng-icon name="lucideShieldCheck" size="22"></ng-icon>
+            </div>
+            <div>
+              <div class="feature-title">{{ 'auth.feat1Title' | t }}</div>
+              <div class="feature-desc">{{ 'auth.feat1Desc' | t }}</div>
+            </div>
+          </div>
+
+          <div class="feature-item">
+            <div class="feature-icon-wrapper">
+              <ng-icon name="lucideFlaskConical" size="22"></ng-icon>
+            </div>
+            <div>
+              <div class="feature-title">{{ 'auth.feat2Title' | t }}</div>
+              <div class="feature-desc">{{ 'auth.feat2Desc' | t }}</div>
+            </div>
+          </div>
+
+          <div class="feature-item">
+            <div class="feature-icon-wrapper">
+              <ng-icon name="lucideTrendingUp" size="22"></ng-icon>
+            </div>
+            <div>
+              <div class="feature-title">{{ 'auth.feat3Title' | t }}</div>
+              <div class="feature-desc">{{ 'auth.feat3Desc' | t }}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="brand-footer">
+        <div class="avatar-group">
+          <div class="avatar" style="background-color: #40A480;"><ng-icon name="lucideTreePalm" size="16"></ng-icon></div>
+          <div class="avatar" style="background-color: #338567;"><ng-icon name="lucideSprout" size="16"></ng-icon></div>
+          <div class="avatar" style="background-color: #d97706;"><ng-icon name="lucideSun" size="16"></ng-icon></div>
+        </div>
+        <span class="brand-footer-text">{{ 'auth.trustedBy' | t }}</span>
+      </div>
+    </div>
+
+    <!-- Right Sign Up Form Column -->
+    <div class="form-panel">
+      <div class="form-wrapper">
+        <div class="form-header">
+          <h2 class="form-title">{{ 'auth.signupTitle' | t }}</h2>
+          <p class="form-subtitle">{{ 'auth.signupSub' | t }}</p>
+        </div>
+
+        <!-- Success Alert -->
+        @if (successMessage) {
+          <div class="alert alert-success">
+            <ng-icon name="lucideCircleCheck" size="20" class="alert-icon"></ng-icon>
+            <div>
+              <div class="alert-title">{{ 'auth.accountCreated' | t }}</div>
+              <div class="alert-body">{{ successMessage }}</div>
+            </div>
+          </div>
+        }
+
+        <!-- Error Alert -->
+        @if (errorMessage) {
+          <div class="alert alert-error">
+            <ng-icon name="lucideCircleAlert" size="20" class="alert-icon"></ng-icon>
+            <div>
+              <div class="alert-title">{{ 'auth.regFailed' | t }}</div>
+              <div class="alert-body">{{ errorMessage }}</div>
+            </div>
+          </div>
+        }
+
+        <form [formGroup]="signupForm" (ngSubmit)="onSubmit()" class="signup-form" novalidate>
+
+          <!-- Full Name -->
+          <div class="form-group">
+            <label for="fullName" class="form-label">{{ 'auth.fullNameLabel' | t }}</label>
+            <div class="input-wrapper" [class.invalid]="signupForm.get('fullName')?.invalid && signupForm.get('fullName')?.touched">
+              <span class="input-prefix-icon">
+                <ng-icon name="lucideUser" size="18"></ng-icon>
+              </span>
+              <input
+                id="fullName"
+                type="text"
+                formControlName="fullName"
+                [placeholder]="'auth.fullNamePlaceholder' | t"
+                class="form-control"
+              />
+            </div>
+            @if (signupForm.get('fullName')?.invalid && signupForm.get('fullName')?.touched) {
+              <div class="field-error">{{ 'auth.fullNameError' | t }}</div>
+            }
+          </div>
+
+          <!-- Email -->
+          <div class="form-group">
+            <label for="email" class="form-label">{{ 'auth.emailLabel' | t }}</label>
+            <div class="input-wrapper" [class.invalid]="signupForm.get('email')?.invalid && signupForm.get('email')?.touched">
+              <span class="input-prefix-icon">
+                <ng-icon name="lucideMail" size="18"></ng-icon>
+              </span>
+              <input
+                id="email"
+                type="email"
+                formControlName="email"
+                placeholder="grower@palmtech.ai"
+                class="form-control"
+              />
+            </div>
+            @if (signupForm.get('email')?.invalid && signupForm.get('email')?.touched) {
+              <div class="field-error">{{ 'auth.emailError' | t }}</div>
+            }
+          </div>
+
+          <!-- Password Grid -->
+          <div class="password-row">
+            <!-- Password -->
+            <div class="form-group flex-1">
+              <label for="password" class="form-label">{{ 'auth.passwordLabel' | t }}</label>
+              <div class="input-wrapper" [class.invalid]="signupForm.get('password')?.invalid && signupForm.get('password')?.touched">
+                <span class="input-prefix-icon">
+                  <ng-icon name="lucideLock" size="18"></ng-icon>
+                </span>
+                <input
+                  id="password"
+                  [type]="showPassword ? 'text' : 'password'"
+                  formControlName="password"
+                  [placeholder]="'auth.minChars' | t"
+                  class="form-control"
+                />
+                <button type="button" (click)="togglePasswordVisibility()" class="toggle-eye-btn" aria-label="Toggle password visibility">
+                  @if (showPassword) {
+                    <ng-icon name="lucideEyeOff" size="18"></ng-icon>
+                  } @else {
+                    <ng-icon name="lucideEye" size="18"></ng-icon>
+                  }
+                </button>
+              </div>
+
+              <!-- Password Strength Meter -->
+              @if (signupForm.get('password')?.value) {
+                <div class="strength-meter">
+                  <div class="meter-bar-track">
+                    <div class="meter-bar-fill" [style.width.%]="getPasswordStrength().percent" [style.background-color]="getPasswordStrength().color"></div>
+                  </div>
+                  <div class="strength-label">
+                    {{ 'auth.strength' | t }} <strong [style.color]="getPasswordStrength().color">{{ getPasswordStrength().level }}</strong>
+                  </div>
+                </div>
+              }
+
+              @if (signupForm.get('password')?.invalid && signupForm.get('password')?.touched) {
+                <div class="field-error">{{ 'auth.passwordMinError' | t }}</div>
+              }
+            </div>
+
+            <!-- Confirm Password -->
+            <div class="form-group flex-1">
+              <label for="confirmPassword" class="form-label">{{ 'auth.confirmPassword' | t }}</label>
+              <div class="input-wrapper" [class.invalid]="signupForm.get('confirmPassword')?.invalid && signupForm.get('confirmPassword')?.touched">
+                <span class="input-prefix-icon">
+                  <ng-icon name="lucideShieldCheck" size="18"></ng-icon>
+                </span>
+                <input
+                  id="confirmPassword"
+                  [type]="showConfirmPassword ? 'text' : 'password'"
+                  formControlName="confirmPassword"
+                  [placeholder]="'auth.repeatPassword' | t"
+                  class="form-control"
+                />
+                <button type="button" (click)="toggleConfirmPasswordVisibility()" class="toggle-eye-btn" aria-label="Toggle confirm password visibility">
+                  @if (showConfirmPassword) {
+                    <ng-icon name="lucideEyeOff" size="18"></ng-icon>
+                  } @else {
+                    <ng-icon name="lucideEye" size="18"></ng-icon>
+                  }
+                </button>
+              </div>
+              @if (signupForm.get('confirmPassword')?.hasError('passwordMismatch') && signupForm.get('confirmPassword')?.touched) {
+                <div class="field-error">{{ 'auth.passwordMismatch' | t }}</div>
+              }
+            </div>
+          </div>
+
+          <!-- Terms & Agreement -->
+          <div class="form-group terms-group">
+            <label class="terms-checkbox-label">
+              <input type="checkbox" formControlName="terms" class="terms-checkbox"/>
+              <span>
+                {{ 'auth.termsAgree' | t }} <a href="#terms" class="link">{{ 'auth.termsLink' | t }}</a> {{ 'auth.and' | t }} <a href="#privacy" class="link">{{ 'auth.privacyLink' | t }}</a> {{ 'auth.termsSuffix' | t }}
+              </span>
+            </label>
+            @if (signupForm.get('terms')?.invalid && signupForm.get('terms')?.touched) {
+              <div class="field-error">{{ 'auth.termsError' | t }}</div>
+            }
+          </div>
+
+          <!-- Submit Button -->
+          <button type="submit" [disabled]="isLoading" class="btn-submit">
+            @if (isLoading) {
+              <span class="spinner"></span>
+              <span>{{ 'auth.creatingAccount' | t }}</span>
+            } @else {
+              <span>{{ 'auth.createAccountBtn' | t }}</span>
+              <ng-icon name="lucideArrowRight" size="18" class="btn-arrow-icon"></ng-icon>
+            }
+          </button>
+        </form>
+
+        <div class="form-footer">
+          <p class="signin-text">
+            {{ 'auth.alreadyHaveAccount' | t }}
+            <a routerLink="/login" class="link-bold">{{ 'nav.signin' | t }}</a>
+          </p>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+</div>

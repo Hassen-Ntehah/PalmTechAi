@@ -1,0 +1,11 @@
+spring:
+  mongodb:
+    uri: mongodb+srv://hassenbensmy1_db_user:BHTt24GO414gVhUv@cluster0.wlijugb.mongodb.net/palmtech_ai?retryWrites=true&w=majority
+    database: palmtech_ai
+  data:
+    mongodb:
+      uri: mongodb+srv://hassenbensmy1_db_user:BHTt24GO414gVhUv@cluster0.wlijugb.mongodb.net/palmtech_ai?retryWrites=true&w=majority
+      database: palmtech_ai
+      auto-index-creation: true
+server:
+  port: 8081

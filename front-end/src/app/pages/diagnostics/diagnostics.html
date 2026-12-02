@@ -1,0 +1,365 @@
+<div class="diagnostics-page">
+
+  <!-- Top Navigation Header -->
+  <header class="top-nav">
+    <a routerLink="/home" class="nav-brand">
+      <img src="/logo.png" alt="PalmTech Ai" class="brand-logo-img" />
+    </a>
+
+    <!-- Navigation Menu -->
+    <nav class="nav-menu">
+      <a routerLink="/home" class="nav-link">
+        <ng-icon name="lucideHome" size="18" class="nav-icon"></ng-icon>
+        {{ 'nav.home' | t }}
+      </a>
+      <a routerLink="/diagnostics" class="nav-link active">
+        <ng-icon name="lucideScanSearch" size="18" class="nav-icon"></ng-icon>
+        {{ 'nav.diagnostics' | t }}
+      </a>
+      <a routerLink="/dashboard" class="nav-link">
+        <ng-icon name="lucideLayoutDashboard" size="18" class="nav-icon"></ng-icon>
+        {{ 'nav.history' | t }}
+      </a>
+    </nav>
+
+    <div class="nav-actions">
+      <app-user-menu></app-user-menu>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="main-content">
+    <div class="content-header">
+      <h1 class="page-title">{{ 'diag.pageTitle' | t }}</h1>
+      <p class="page-description">{{ 'diag.pageDesc' | t }}</p>
+    </div>
+
+    <!-- Error Banner -->
+    @if (errorMessage) {
+      <div class="alert alert-error">
+        <ng-icon name="lucideCircleAlert" size="20" class="alert-icon"></ng-icon>
+        <div>
+          <div class="alert-title">{{ 'diag.notice' | t }}</div>
+          <div class="alert-body">{{ errorMessage }}</div>
+        </div>
+      </div>
+    }
+
+    <!-- View when no image is loaded: Standalone Dual Grid (Dropzone + Dosage Calculator) -->
+    @if (!imageLoaded) {
+      <div class="standalone-grid">
+        <div
+          class="dropzone-card"
+          [class.dragging]="isDragging"
+          (dragover)="onDragOver($event)"
+          (dragleave)="onDragLeave($event)"
+          (drop)="onDrop($event)"
+          (click)="triggerFileInput()"
+        >
+          <input
+            #fileInput
+            type="file"
+            accept="image/png, image/jpeg, image/jpg, image/webp"
+            (change)="onFileSelected($event)"
+            class="sr-only"
+          />
+
+          <div class="dropzone-content">
+            <div class="upload-icon-wrapper">
+              <ng-icon name="lucideCloudUpload" size="34" class="upload-icon"></ng-icon>
+            </div>
+            <h3 class="dropzone-title">{{ 'diag.dropTitle' | t }}</h3>
+            <p class="dropzone-sub">{{ 'diag.dropOr' | t }} <span class="browse-link">{{ 'diag.dropBrowse' | t }}</span></p>
+            <div class="dropzone-badge">{{ 'diag.dropBadge' | t }}</div>
+          </div>
+        </div>
+
+        <ng-container *ngTemplateOutlet="treatmentCardTemplate"></ng-container>
+      </div>
+    }
+
+    <!-- Canvas & Results Grid (when image is loaded) -->
+    @if (imageLoaded) {
+      <div class="results-grid">
+
+        <!-- Left: HTML5 Canvas for YOLOv11 bounding boxes -->
+        <div class="canvas-card">
+          <div class="card-header">
+            <div class="header-left">
+              <span class="status-indicator" [class.scanning]="isAnalyzing"></span>
+              <span class="card-title">
+                {{ isAnalyzing ? ('diag.running' | t) : ('diag.annotated' | t) }}
+              </span>
+            </div>
+            <div class="header-actions">
+              <span class="threshold-badge">{{ 'diag.highestOnly' | t }}</span>
+              @if (filteredDetections.length > 0) {
+                <button (click)="toggleBoundingBoxes()" class="btn-action toggle-btn" [class.active]="showBoundingBoxes">
+                  {{ showBoundingBoxes ? ('diag.hideBoxes' | t) : ('diag.showBoxes' | t) }}
+                </button>
+              }
+              <button (click)="downloadAnnotatedImage()" [disabled]="isAnalyzing" class="btn-action" title="Download Canvas">
+                <ng-icon name="lucideDownload" size="16"></ng-icon>
+                {{ 'diag.export' | t }}
+              </button>
+              <button (click)="resetAnalysis()" class="btn-action secondary">
+                {{ 'diag.newImage' | t }}
+              </button>
+            </div>
+          </div>
+
+          <div class="canvas-viewport" [class.analyzing]="isAnalyzing">
+            <!-- Scanning Line Animation during inference -->
+            @if (isAnalyzing) {
+              <div class="scanner-laser"></div>
+              <div class="analyzing-overlay">
+                <div class="scanner-spinner"></div>
+                <span class="scanner-text">{{ 'diag.scanningText' | t }}</span>
+              </div>
+            }
+
+            <!-- The HTML Canvas Element -->
+            <canvas #imageCanvas class="leaf-canvas"></canvas>
+          </div>
+
+          <div class="canvas-legend">
+            <span class="legend-title">{{ 'diag.legendTitle' | t }}</span>
+            <div class="legend-items">
+              <span class="legend-tag red"><span class="legend-dot"></span> {{ i18n.translateDisease('Black Scorch') }}</span>
+              <span class="legend-tag amber"><span class="legend-dot"></span> {{ i18n.translateDisease('Parlatoria Blanchardi') }}</span>
+              <span class="legend-tag blue"><span class="legend-dot"></span> {{ i18n.translateDisease('Leaf Spots') }}</span>
+              <span class="legend-tag purple"><span class="legend-dot"></span> {{ i18n.translateDisease('Rachis Blight') }}</span>
+              <span class="legend-tag yellow"><span class="legend-dot"></span> {{ 'diag.legendNutrient' | t }}</span>
+              <span class="legend-tag green"><span class="legend-dot"></span> {{ i18n.translateDisease('Healthy sample') }}</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Diagnostic Details & Severity Analysis -->
+        <div class="details-panel">
+
+          @if (isAnalyzing) {
+            <div class="loading-state-card">
+              <div class="pulse-loader"></div>
+              <h3>{{ 'diag.analyzingTitle' | t }}</h3>
+              <p>{{ 'diag.analyzingDesc' | t }}</p>
+            </div>
+          }
+
+          @if (predictionResult) {
+            <!-- MongoDB Saved Status Pill -->
+            @if (isSavedToMongo) {
+              <div class="mongo-saved-pill">
+                <ng-icon name="lucideCircleCheck" size="18" class="mongo-icon"></ng-icon>
+                <span>{{ 'diag.savedInMongo' | t }} <strong>{{ currentUser ? currentUser.fullName : ('diag.yourAccount' | t) }}</strong> &bull; <a routerLink="/dashboard" style="color: #338567; font-weight: 700; text-decoration: underline;">{{ 'diag.viewHistory' | t }} &rarr;</a></span>
+              </div>
+            }
+
+            <!-- Primary Diagnosis Card -->
+            <div class="diagnosis-summary-card">
+              <div class="card-subtitle">{{ 'diag.highestDisease' | t }}</div>
+              <div class="diagnosis-header">
+                <h2 class="diagnosis-name">{{ i18n.translateDisease(primaryHighConfidenceDiagnosis) }}</h2>
+                <span
+                  class="badge-pill"
+                  [style.background-color]="getColorForDisease(primaryHighConfidenceDiagnosis).badgeBg"
+                  [style.color]="getColorForDisease(primaryHighConfidenceDiagnosis).badgeText"
+                >
+                  {{ primaryConfidencePercent }}% {{ 'diag.confidence' | t }}
+                </span>
+              </div>
+
+              <!-- Severity Meter -->
+              <div class="severity-section">
+                <div class="severity-header">
+                  <span class="severity-title">{{ 'diag.infectionSeverity' | t }}</span>
+                  <span class="severity-value">{{ (predictionResult.severity * 100).toFixed(1) }}% {{ 'diag.biomass' | t }}</span>
+                </div>
+                <div class="meter-track">
+                  <div
+                    class="meter-fill"
+                    [style.width.%]="predictionResult.severity * 100"
+                    [style.background-color]="getColorForDisease(primaryHighConfidenceDiagnosis).stroke"
+                  ></div>
+                </div>
+                <div class="severity-helper">
+                  {{ predictionResult.severity > 0.3 ? ('diag.sevHigh' | t) : (predictionResult.severity > 0 ? ('diag.sevMod' | t) : ('diag.sevNone' | t)) }}
+                </div>
+              </div>
+            </div>
+
+            <!-- Detections Breakdown Table -->
+            <div class="detections-card">
+              <div class="card-subtitle">
+                {{ 'diag.confirmedLesions' | t }} {{ i18n.translateDisease(primaryHighConfidenceDiagnosis) }}: {{ filteredDetections.length }}
+              </div>
+
+              @if (filteredDetections.length > 0) {
+                <div class="detections-list">
+                  @for (det of filteredDetections; track $index) {
+                    <div class="detection-row">
+                      <div class="det-main">
+                        <span class="det-bullet" [style.background-color]="getColorForDisease(det.label).stroke"></span>
+                        <span class="det-label">{{ i18n.translateDisease(det.label) }}</span>
+                      </div>
+                      <div class="det-meta">
+                        <span class="confidence-badge">{{ (det.confidence * 100).toFixed(1) }}%</span>
+                        <span class="coords-text">[{{ det.x1.toFixed(0) }}, {{ det.y1.toFixed(0) }}, {{ det.x2.toFixed(0) }}, {{ det.y2.toFixed(0) }}]</span>
+                      </div>
+                    </div>
+                  }
+                </div>
+              } @else {
+                <div class="empty-detections">{{ 'diag.noLesions' | t }}</div>
+              }
+            </div>
+          }
+
+          <!-- Dynamic Treatment Recommendation Form & Expert System Results (Always Visible) -->
+          <ng-container *ngTemplateOutlet="treatmentCardTemplate"></ng-container>
+
+        </div>
+
+      </div>
+    }
+
+    <!-- Reusable Template for Treatment Recommendation Form & Expert Plan -->
+    <ng-template #treatmentCardTemplate>
+      <div class="treatment-section-card">
+        <div class="card-subtitle">{{ 'diag.calcKicker' | t }}</div>
+        <h3 class="section-card-title">{{ 'diag.calcTitle' | t }}</h3>
+        <p class="section-card-desc">{{ 'diag.calcDesc' | t }}</p>
+
+        <form [formGroup]="treatmentForm" (ngSubmit)="calculateTreatment()" class="treatment-form">
+          <!-- Disease Class -->
+          <div class="t-form-group">
+            <label for="disease_class" class="t-label">{{ 'diag.pathogenLabel' | t }}</label>
+            <select id="disease_class" formControlName="disease_class" class="t-select">
+              @for (cls of diseaseClasses; track cls) {
+                <option [value]="cls">{{ i18n.translateDisease(cls) }}</option>
+              }
+            </select>
+          </div>
+
+          <!-- Severity Slider -->
+          <div class="t-form-group">
+            <div class="t-label-row">
+              <label for="severity" class="t-label">{{ 'diag.infectionSeverity' | t }}</label>
+              <span class="t-value-badge">{{ (((treatmentForm.get('severity')?.value) ?? 0) * 100).toFixed(0) }}% ({{ ((treatmentForm.get('severity')?.value) ?? 0).toFixed(2) }})</span>
+            </div>
+            <input
+              id="severity"
+              type="range"
+              min="0"
+              max="1"
+              step="0.01"
+              formControlName="severity"
+              class="t-range"
+            />
+          </div>
+
+          <!-- Grid for Tree Age and Soil pH -->
+          <div class="t-form-row">
+            <!-- Tree Age -->
+            <div class="t-form-group flex-1">
+              <label for="tree_age" class="t-label">{{ 'diag.treeAgeLabel' | t }}</label>
+              <input
+                id="tree_age"
+                type="number"
+                min="1"
+                max="100"
+                formControlName="tree_age"
+                class="t-input"
+              />
+              <span class="t-hint">
+                {{ ((treatmentForm.get('tree_age')?.value) ?? 0) < 5 ? ('diag.juvenile' | t) : ('diag.mature' | t) }}
+              </span>
+            </div>
+
+            <!-- Soil pH -->
+            <div class="t-form-group flex-1">
+              <label class="t-label">{{ 'diag.soilPhLabel' | t }}</label>
+              <div class="ph-selector">
+                @for (ph of ['Acidic', 'Neutral', 'Alkaline']; track ph) {
+                  <label class="ph-pill" [class.selected]="treatmentForm.get('soil_ph')?.value === ph">
+                    <input type="radio" formControlName="soil_ph" [value]="ph" class="sr-only"/>
+                    {{ i18n.translateSoilPh(ph) }}
+                  </label>
+                }
+              </div>
+            </div>
+          </div>
+
+          <!-- Submit Button -->
+          <button type="submit" [disabled]="isCalculatingTreatment" class="btn-calc-treatment">
+            @if (isCalculatingTreatment) {
+              <span class="spinner-small"></span>
+              <span>{{ 'diag.formulating' | t }}</span>
+            } @else {
+              <span>{{ 'diag.recalculate' | t }}</span>
+              <ng-icon name="lucideCirclePlus" size="18" class="calc-icon"></ng-icon>
+            }
+          </button>
+        </form>
+
+        <!-- Treatment Plan Result Box -->
+        @if (treatmentPlan) {
+          <div class="plan-result-box">
+            <div class="plan-header">
+              <span class="plan-badge">{{ 'diag.prescriptionBadge' | t }}</span>
+              <span class="plan-disease">{{ i18n.translateDisease(treatmentPlan.disease) }}</span>
+            </div>
+
+            <div class="plan-details-grid">
+              <div class="plan-item">
+                <span class="plan-label">{{ 'diag.activeIngredient' | t }}</span>
+                <strong class="plan-val highlight">{{ treatmentPlan.active_ingredient }}</strong>
+              </div>
+
+              <div class="plan-item">
+                <span class="plan-label">{{ 'diag.actionProtocol' | t }}</span>
+                <strong class="plan-val">{{ treatmentPlan.action_protocol }}</strong>
+              </div>
+
+              <div class="plan-metric-group">
+                <div class="plan-metric-card">
+                  <span class="metric-label">{{ 'diag.calculatedDosage' | t }}</span>
+                  <div class="metric-val">
+                    {{ treatmentPlan.dosage_grams >= 1000 ? (treatmentPlan.dosage_grams / 1000).toFixed(2) + ' kg' : treatmentPlan.dosage_grams.toFixed(1) + ' g' }}
+                  </div>
+                </div>
+
+                <div class="plan-metric-card">
+                  <span class="metric-label">{{ 'diag.waterDilution' | t }}</span>
+                  <div class="metric-val">{{ treatmentPlan.water_volume_liters.toFixed(1) }} L</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Warnings List -->
+            @if (treatmentPlan.warnings && treatmentPlan.warnings.length > 0) {
+              <div class="warnings-box">
+                <div class="warning-title">
+                  <ng-icon name="lucideTriangleAlert" size="16"></ng-icon>
+                  {{ 'diag.precautions' | t }}
+                </div>
+                <ul class="warning-list">
+                  @for (warn of treatmentPlan.warnings; track warn) {
+                    <li>{{ warn }}</li>
+                  }
+                </ul>
+              </div>
+            }
+          </div>
+        }
+
+        @if (treatmentError) {
+          <div class="alert alert-error" style="margin-top: 1rem;">
+            <div class="alert-body">{{ treatmentError }}</div>
+          </div>
+        }
+      </div>
+    </ng-template>
+
+  </main>
+</div>

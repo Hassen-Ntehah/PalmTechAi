@@ -1,0 +1,291 @@
+<div class="home-page">
+
+  <!-- Top Navigation Header -->
+  <header class="top-nav">
+    <a routerLink="/home" class="nav-brand">
+      <img src="/logo.png" alt="PalmTech Ai" class="brand-logo-img" />
+    </a>
+
+    <!-- Navigation Menu -->
+    <nav class="nav-menu">
+      <a routerLink="/home" class="nav-link active">
+        <ng-icon name="lucideHome" size="18" class="nav-icon"></ng-icon>
+        {{ 'nav.home' | t }}
+      </a>
+      <a routerLink="/diagnostics" class="nav-link">
+        <ng-icon name="lucideScanSearch" size="18" class="nav-icon"></ng-icon>
+        {{ 'nav.diagnostics' | t }}
+      </a>
+      <a routerLink="/dashboard" class="nav-link">
+        <ng-icon name="lucideLayoutDashboard" size="18" class="nav-icon"></ng-icon>
+        {{ 'nav.history' | t }}
+      </a>
+    </nav>
+
+    <div class="nav-actions">
+      <app-user-menu></app-user-menu>
+    </div>
+  </header>
+
+  <main class="main-content">
+
+    <!-- HERO SECTION -->
+    <section class="hero-section">
+      <div class="hero-text-col">
+        <h1 class="hero-title">
+          {{ 'home.heroTitleStart' | t }} <span class="text-brand">{{ 'home.heroTitleAccent' | t }}</span> {{ 'home.heroTitleEnd' | t }}
+        </h1>
+        <p class="hero-description">
+          {{ 'home.heroDesc' | t }}
+        </p>
+
+        <div class="hero-cta-row">
+          <a routerLink="/diagnostics" class="btn-primary">
+            <ng-icon name="lucideScanSearch" size="18"></ng-icon>
+            <span>{{ 'home.ctaScan' | t }}</span>
+            <ng-icon name="lucideArrowRight" size="16"></ng-icon>
+          </a>
+          <a routerLink="/dashboard" class="btn-secondary">
+            <ng-icon name="lucideLayoutDashboard" size="18"></ng-icon>
+            <span>{{ 'home.ctaHistory' | t }}</span>
+          </a>
+        </div>
+
+        <div class="hero-stats-row">
+          <div class="hero-stat">
+            <span class="stat-val">{{ 'home.stat1Val' | t }}</span>
+            <span class="stat-label">{{ 'home.stat1Label' | t }}</span>
+          </div>
+          <div class="stat-divider"></div>
+          <div class="hero-stat">
+            <span class="stat-val">{{ 'home.stat2Val' | t }}</span>
+            <span class="stat-label">{{ 'home.stat2Label' | t }}</span>
+          </div>
+          <div class="stat-divider"></div>
+          <div class="hero-stat">
+            <span class="stat-val">{{ 'home.stat3Val' | t }}</span>
+            <span class="stat-label">{{ 'home.stat3Label' | t }}</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-visual-col">
+        <div class="hero-image-frame">
+          <img
+            src="/images/hero-palm-grove.jpg"
+            alt="Sunlit date palm grove with golden fruit clusters"
+            class="hero-image"
+          />
+          <div class="hero-floating-card">
+            <div class="floating-icon">
+              <ng-icon name="lucideHeartPulse" size="20"></ng-icon>
+            </div>
+            <div>
+              <div class="floating-title">Phoenix dactylifera</div>
+              <div class="floating-sub">{{ 'home.floatingSub' | t }}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- GENERAL INFORMATION ON DATE PALM TREES -->
+    <section class="section-block">
+      <div class="section-header">
+        <span class="section-kicker">
+          <ng-icon name="lucideBookOpen" size="15"></ng-icon>
+          {{ 'home.essentialsKicker' | t }}
+        </span>
+        <h2 class="section-title">{{ 'home.essentialsTitle' | t }}</h2>
+        <p class="section-subtitle">{{ 'home.essentialsSub' | t }}</p>
+      </div>
+
+      <div class="facts-grid">
+        @for (fact of treeFacts; track fact.titleKey) {
+          <article class="fact-card">
+            <div class="fact-icon-box">
+              <ng-icon [name]="fact.icon" size="22"></ng-icon>
+            </div>
+            <div class="fact-metric">{{ fact.metricKey | t }}</div>
+            <h3 class="fact-title">{{ fact.titleKey | t }}</h3>
+            <p class="fact-desc">{{ fact.descKey | t }}</p>
+          </article>
+        }
+      </div>
+    </section>
+
+    <!-- MAJOR VARIETIES & DISEASES DETECTED -->
+    <section class="section-block">
+      <div class="two-col-info">
+        <!-- Varieties -->
+        <div class="varieties-panel">
+          <div class="panel-header-inline">
+            <span class="section-kicker">
+              <ng-icon name="lucideLeaf" size="15"></ng-icon>
+              {{ 'home.varietiesKicker' | t }}
+            </span>
+            <h2 class="panel-title">{{ 'home.varietiesTitle' | t }}</h2>
+          </div>
+
+          <div class="varieties-grid">
+            @for (v of dateVarieties; track v.name) {
+              <div class="variety-card">
+                <div class="variety-top">
+                  <h3 class="variety-name">{{ v.name }}</h3>
+                  <span class="variety-tag">{{ v.tagKey | t }}</span>
+                </div>
+                <div class="variety-origin">
+                  <ng-icon name="lucideMapPin" size="14"></ng-icon>
+                  <span>{{ v.originKey | t }}</span>
+                </div>
+                <p class="variety-profile">{{ v.profileKey | t }}</p>
+                <div class="variety-yield">
+                  <ng-icon name="lucideTrendingUp" size="14"></ng-icon>
+                  <span>{{ v.yieldKey | t }}</span>
+                </div>
+              </div>
+            }
+          </div>
+        </div>
+
+        <!-- Pathology Radar -->
+        <div class="pathology-panel">
+          <span class="section-kicker light">
+            <ng-icon name="lucideShieldCheck" size="15"></ng-icon>
+            {{ 'home.threatsKicker' | t }}
+          </span>
+          <h2 class="panel-title light">{{ 'home.threatsTitle' | t }}</h2>
+          <p class="panel-desc light">{{ 'home.threatsDesc' | t }}</p>
+
+          <div class="conditions-list">
+            @for (cond of detectedConditions; track cond) {
+              <div class="condition-chip">
+                <ng-icon name="lucideCircleCheck" size="15"></ng-icon>
+                <span>{{ i18n.translateDisease(cond) }}</span>
+              </div>
+            }
+          </div>
+
+          <a routerLink="/diagnostics" class="btn-panel-cta">
+            <span>{{ 'home.launchScanner' | t }}</span>
+            <ng-icon name="lucideArrowRight" size="16"></ng-icon>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- SEASONAL FARM CARE CALENDAR -->
+    <section class="section-block">
+      <div class="section-header">
+        <span class="section-kicker">
+          <ng-icon name="lucideCalendar" size="15"></ng-icon>
+          {{ 'home.cycleKicker' | t }}
+        </span>
+        <h2 class="section-title">{{ 'home.cycleTitle' | t }}</h2>
+        <p class="section-subtitle">{{ 'home.cycleSub' | t }}</p>
+      </div>
+
+      <div class="seasons-grid">
+        @for (stage of seasonalCare; track stage.seasonKey) {
+          <div class="season-card">
+            <div class="season-top">
+              <div class="season-icon">
+                <ng-icon [name]="stage.icon" size="20"></ng-icon>
+              </div>
+              <div>
+                <div class="season-name">{{ stage.seasonKey | t }}</div>
+                <div class="season-months">{{ stage.monthsKey | t }}</div>
+              </div>
+            </div>
+            <h3 class="season-title">{{ stage.titleKey | t }}</h3>
+            <ul class="season-tasks">
+              @for (taskKey of stage.taskKeys; track taskKey) {
+                <li>{{ taskKey | t }}</li>
+              }
+            </ul>
+          </div>
+        }
+      </div>
+    </section>
+
+    <!-- DATE PALM TREE SPECIALISTS -->
+    <section class="section-block specialists-section">
+      <div class="section-header">
+        <span class="section-kicker">
+          <ng-icon name="lucideAward" size="15"></ng-icon>
+          {{ 'home.specKicker' | t }}
+        </span>
+        <h2 class="section-title">{{ 'home.specTitle' | t }}</h2>
+        <p class="section-subtitle">{{ 'home.specSub' | t }}</p>
+      </div>
+
+      <div class="specialists-grid">
+        @for (sp of specialists; track sp.nameKey) {
+          <article class="specialist-card">
+            <div class="specialist-photo-wrap">
+              <img [src]="sp.image" [alt]="(sp.nameKey | t) + ' - ' + (sp.titleKey | t)" class="specialist-photo" />
+              <div class="specialist-exp-badge">
+                <ng-icon name="lucideAward" size="14"></ng-icon>
+                <span>{{ sp.expKey | t }}</span>
+              </div>
+            </div>
+
+            <div class="specialist-body">
+              <div class="specialist-region">
+                <ng-icon name="lucideMapPin" size="14"></ng-icon>
+                <span>{{ sp.regionKey | t }}</span>
+              </div>
+              <h3 class="specialist-name">{{ sp.nameKey | t }}</h3>
+              <div class="specialist-role">{{ sp.titleKey | t }}</div>
+              <div class="specialist-tag">{{ sp.tagKey | t }}</div>
+
+              <p class="specialist-bio">{{ sp.bioKey | t }}</p>
+
+              <div class="specialist-tip">
+                <ng-icon name="lucideQuote" size="16" class="tip-quote-icon"></ng-icon>
+                <p>{{ sp.tipKey | t }}</p>
+              </div>
+            </div>
+          </article>
+        }
+      </div>
+    </section>
+
+    <!-- BOTTOM CTA BANNER -->
+    <section class="cta-banner">
+      <div class="cta-content">
+        <h2>{{ 'home.ctaBannerTitle' | t }}</h2>
+        <p>{{ 'home.ctaBannerDesc' | t }}</p>
+      </div>
+      <div class="cta-actions">
+        <a routerLink="/diagnostics" class="btn-cta-white">
+          <ng-icon name="lucideScanSearch" size="18"></ng-icon>
+          <span>{{ 'home.ctaFreeScan' | t }}</span>
+        </a>
+        @if (!currentUser) {
+          <a routerLink="/signup" class="btn-cta-outline">
+            <span>{{ 'home.ctaCreateAccount' | t }}</span>
+          </a>
+        }
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <img src="/logo.png" alt="PalmTech Ai" class="footer-logo-img" />
+        <p>{{ 'home.footerDesc' | t }}</p>
+      </div>
+      <div class="footer-links">
+        <a routerLink="/home">{{ 'nav.home' | t }}</a>
+        <a routerLink="/diagnostics">{{ 'nav.diagnostics' | t }}</a>
+        <a routerLink="/dashboard">{{ 'nav.history' | t }}</a>
+        <a routerLink="/signin">{{ 'nav.signin' | t }}</a>
+      </div>
+    </div>
+  </footer>
+
+</div>

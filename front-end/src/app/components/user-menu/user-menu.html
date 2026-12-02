@@ -1,0 +1,126 @@
+<div class="user-menu-root">
+  @if (currentUser) {
+    <button
+      type="button"
+      class="user-trigger"
+      [class.open]="isOpen"
+      (click)="toggleDropdown()"
+      [attr.aria-expanded]="isOpen"
+      aria-haspopup="menu"
+    >
+      <div class="user-avatar">{{ userInitial }}</div>
+      <div class="user-details">
+        <span class="user-name">{{ currentUser.fullName }}</span>
+        <span class="user-role">{{ 'menu.farmerRole' | t }}</span>
+      </div>
+      <ng-icon name="lucideChevronDown" size="16" class="chevron-icon" [class.rotated]="isOpen"></ng-icon>
+    </button>
+
+    @if (isOpen) {
+      <div class="profile-dropdown" role="menu">
+        <!-- User Identity Summary -->
+        <div class="dropdown-header">
+          <div class="dropdown-avatar">{{ userInitial }}</div>
+          <div class="dropdown-user-meta">
+            <div class="dropdown-name">{{ currentUser.fullName }}</div>
+            <div class="dropdown-email">{{ currentUser.email }}</div>
+            <span class="farmer-badge">
+              <ng-icon name="lucideTreePalm" size="12"></ng-icon>
+              {{ 'menu.farmerRole' | t }}
+            </span>
+          </div>
+        </div>
+
+        <div class="dropdown-divider"></div>
+
+        <!-- Language Switcher Dropdown -->
+        <div class="dropdown-lang-row">
+          <label for="profile-lang-select" class="lang-label">
+            <ng-icon name="lucideGlobe" size="16" class="item-icon"></ng-icon>
+            <span>{{ 'menu.language' | t }}</span>
+          </label>
+          <select
+            id="profile-lang-select"
+            class="lang-select"
+            [value]="i18n.currentLang()"
+            (change)="onLanguageChange($event)"
+            (click)="$event.stopPropagation()"
+          >
+            @for (lang of i18n.languages; track lang.code) {
+              <option [value]="lang.code" [selected]="i18n.currentLang() === lang.code">
+                {{ lang.nativeLabel }}
+              </option>
+            }
+          </select>
+        </div>
+
+        <div class="dropdown-divider"></div>
+
+        <!-- Profile Settings & Quick Navigation -->
+        <div class="dropdown-section">
+          <button type="button" class="dropdown-item" (click)="toggleProfileDetails()" role="menuitem">
+            <ng-icon name="lucideSettings" size="16" class="item-icon"></ng-icon>
+            <span>{{ 'menu.profileSettings' | t }}</span>
+          </button>
+
+          @if (showProfileDetails) {
+            <div class="profile-settings-panel">
+              <div class="setting-row">
+                <span class="setting-label">{{ 'menu.fullName' | t }}</span>
+                <span class="setting-value">{{ currentUser.fullName }}</span>
+              </div>
+              <div class="setting-row">
+                <span class="setting-label">{{ 'menu.email' | t }}</span>
+                <span class="setting-value">{{ currentUser.email }}</span>
+              </div>
+              <div class="setting-row">
+                <span class="setting-label">{{ 'menu.accountType' | t }}</span>
+                <span class="setting-value accent">{{ 'menu.farmerRole' | t }}</span>
+              </div>
+            </div>
+          }
+
+          <a routerLink="/diagnostics" class="dropdown-item" (click)="closeDropdown()" role="menuitem">
+            <ng-icon name="lucideScanSearch" size="16" class="item-icon"></ng-icon>
+            <span>{{ 'nav.diagnostics' | t }}</span>
+          </a>
+
+          <a routerLink="/dashboard" class="dropdown-item" (click)="closeDropdown()" role="menuitem">
+            <ng-icon name="lucideLayoutDashboard" size="16" class="item-icon"></ng-icon>
+            <span>{{ 'nav.history' | t }}</span>
+          </a>
+        </div>
+
+        <div class="dropdown-divider"></div>
+
+        <!-- Merged Sign Out Action -->
+        <div class="dropdown-section">
+          <button type="button" class="dropdown-item danger" (click)="signOut()" role="menuitem">
+            <ng-icon name="lucideLogOut" size="16" class="item-icon"></ng-icon>
+            <span>{{ 'nav.signout' | t }}</span>
+          </button>
+        </div>
+      </div>
+    }
+  } @else {
+    <div class="guest-actions">
+      <div class="guest-lang-picker">
+        <ng-icon name="lucideGlobe" size="15" class="guest-globe-icon"></ng-icon>
+        <select
+          aria-label="Language"
+          class="guest-lang-select"
+          [value]="i18n.currentLang()"
+          (change)="onLanguageChange($event)"
+        >
+          @for (lang of i18n.languages; track lang.code) {
+            <option [value]="lang.code" [selected]="i18n.currentLang() === lang.code">
+              {{ lang.nativeLabel }}
+            </option>
+          }
+        </select>
+      </div>
+      <a routerLink="/signin" class="btn-signin-nav">{{ 'nav.signin' | t }}</a>
+      <a routerLink="/signup" class="btn-signup-nav">{{ 'nav.signup' | t }}</a>
+    </div>
+  }
+</div>
