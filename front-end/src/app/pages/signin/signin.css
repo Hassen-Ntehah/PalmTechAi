@@ -4,7 +4,7 @@
   align-items: center;
   justify-content: center;
   padding: 1.5rem;
-  background: linear-gradient(135deg, #F2F9F6 0%, #EEF7F4 50%, #e0f2fe 100%);
+  background: linear-gradient(135deg, #F8FAFC 0%, #EEF7F4 55%, #E3F2EC 100%);
 }
 
 .signin-container {
@@ -13,7 +13,7 @@
   min-height: 600px;
   background: #ffffff;
   border-radius: 24px;
-  box-shadow: 0 20px 40px -15px rgba(29, 77, 60, 0.08), 0 0 1px 1px rgba(29, 77, 60, 0.05);
+  box-shadow: 0 24px 48px -18px rgba(29, 77, 60, 0.14), 0 0 0 1px rgba(64, 164, 128, 0.12);
   display: grid;
   grid-template-columns: 1fr 1.15fr;
   overflow: hidden;
@@ -21,24 +21,37 @@
 
 /* LEFT BRAND PANEL */
 .brand-panel {
-  background: linear-gradient(160deg, #1D4D3C 0%, #286A52 60%, #338567 100%);
-  color: #ffffff;
+  background: linear-gradient(160deg, #F7FCFA 0%, #EBF7F2 55%, #DCF0E8 100%);
+  color: #0f172a;
   padding: 3rem;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   position: relative;
   overflow: hidden;
+  border-inline-end: 1px solid #D5EDE4;
 }
 
 .brand-panel::before {
   content: '';
   position: absolute;
-  top: -120px;
-  right: -120px;
+  top: -110px;
+  right: -110px;
   width: 320px;
   height: 320px;
-  background: radial-gradient(circle, rgba(64, 164, 128, 0.25) 0%, transparent 70%);
+  background: radial-gradient(circle, rgba(64, 164, 128, 0.16) 0%, transparent 70%);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.brand-panel::after {
+  content: '';
+  position: absolute;
+  bottom: -100px;
+  left: -80px;
+  width: 260px;
+  height: 260px;
+  background: radial-gradient(circle, rgba(64, 164, 128, 0.12) 0%, transparent 70%);
   border-radius: 50%;
   pointer-events: none;
 }
@@ -46,78 +59,50 @@
 .brand-header {
   display: flex;
   align-items: center;
-  gap: 0.85rem;
   position: relative;
   z-index: 1;
 }
 
-.brand-logo-pill {
+.brand-logo-link {
   display: inline-flex;
   align-items: center;
-  background: #ffffff;
-  padding: 0.55rem 1.05rem;
-  border-radius: 14px;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.14);
+  text-decoration: none;
+  transition: opacity 0.15s ease;
+}
+
+.brand-logo-link:hover {
+  opacity: 0.9;
 }
 
 .brand-logo-img {
-  height: 40px;
+  height: 50px;
   width: auto;
   display: block;
   object-fit: contain;
 }
 
-.brand-logo-badge {
-  width: 44px;
-  height: 44px;
-  background: rgba(255, 255, 255, 0.15);
-  backdrop-filter: blur(8px);
-  border: 1px solid rgba(255, 255, 255, 0.25);
-  border-radius: 12px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: #58B493;
-}
-
-.brand-icon {
-  width: 24px;
-  height: 24px;
-}
-
-.brand-name {
-  font-size: 1.45rem;
-  font-weight: 800;
-  letter-spacing: -0.02em;
-  color: #ffffff;
-}
-
-.brand-accent {
-  color: #58B493;
-}
-
 .hero-content {
   position: relative;
   z-index: 1;
-  margin: 2.5rem 0;
+  margin: 2.25rem 0;
 }
 
 .hero-pill {
   display: inline-flex;
   align-items: center;
-  gap: 0.4rem;
-  padding: 0.35rem 0.85rem;
-  background: rgba(88, 180, 147, 0.15);
-  border: 1px solid rgba(88, 180, 147, 0.3);
+  gap: 0.45rem;
+  padding: 0.38rem 0.9rem;
+  background: rgba(64, 164, 128, 0.12);
+  border: 1px solid rgba(64, 164, 128, 0.28);
   border-radius: 9999px;
   font-size: 0.8rem;
-  font-weight: 600;
-  color: #ADDBC9;
+  font-weight: 700;
+  color: #286A52;
   margin-bottom: 1.25rem;
 }
 
 .sparkle {
-  color: #fbbf24;
+  color: #40A480;
 }
 
 .hero-title {
@@ -126,50 +111,56 @@
   font-weight: 800;
   letter-spacing: -0.03em;
   margin-bottom: 1rem;
-  color: #ffffff;
+  color: #0f172a;
 }
 
 .hero-subtitle {
   font-size: 0.95rem;
-  color: #D5EDE4;
-  line-height: 1.6;
+  color: #475569;
+  line-height: 1.65;
   margin-bottom: 2rem;
 }
 
 .quote-card {
-  background: rgba(255, 255, 255, 0.08);
-  border: 1px solid rgba(255, 255, 255, 0.15);
-  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.82);
+  border: 1px solid #D5EDE4;
+  border-inline-start: 3px solid #40A480;
+  border-radius: 14px;
   padding: 1.25rem;
   backdrop-filter: blur(8px);
+  box-shadow: 0 6px 18px -6px rgba(29, 77, 60, 0.08);
 }
 
 .quote-text {
   font-size: 0.88rem;
   font-style: italic;
-  color: #EEF7F4;
-  line-height: 1.5;
+  color: #1e293b;
+  line-height: 1.55;
   margin-bottom: 0.75rem;
 }
 
 .quote-author {
   font-size: 0.78rem;
-  color: #ADDBC9;
+  font-weight: 600;
+  color: #338567;
 }
 
 .author-name {
   font-weight: 700;
-  color: #ffffff;
+  color: #0f172a;
 }
 
 .brand-footer {
   position: relative;
   z-index: 1;
+  padding-top: 1.25rem;
+  border-top: 1px solid rgba(64, 164, 128, 0.18);
 }
 
 .brand-footer-text {
   font-size: 0.78rem;
-  color: #ADDBC9;
+  font-weight: 500;
+  color: #475569;
 }
 
 /* RIGHT FORM PANEL */
